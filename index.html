@@ -1417,7 +1417,7 @@ function renderPost() {
       const res = await fetch(`${API}/listings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
-        body: JSON.stringify(body)
+        body: JSON.stringify({...body, category_id: {'phones-tablets':1,'electronics':2,'vehicles':3,'property':4,'home-furniture':5,'fashion':6,'beauty':7,'babies-kids':8,'food-agriculture':9,'repair-construction':10,'commercial':11,'gigs-services':12}[body.category] || 1, category_slug: body.category})
       });
       if (!res.ok) throw new Error();
       const d = await res.json();
@@ -1601,10 +1601,10 @@ async function renderCheckout(id, params = {}) {
 
     try {
       if (selectedPM === 'pesapal') {
-        const res = await fetch(`${PAY_API}/payments/pesapal/init`, {
+        const res = await fetch(`${PAY_API}/payments/initiate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
-          body: JSON.stringify({ listing_id: id, amount: total, type, currency })
+          body: JSON.stringify({ order_id: `order_${Date.now()}`, amount: total, currency, description: title, buyer_name: currentUser.name || 'Customer', buyer_email: currentUser.email, buyer_phone: '', payment_type: type, meta: { listing_id: id } })
         });
         if (!res.ok) throw new Error(`PesaPal API ${res.status}`);
         const d = await res.json();
@@ -1619,13 +1619,10 @@ async function renderCheckout(id, params = {}) {
           btn.disabled = false;
           return;
         }
-        const res = await fetch(`${PAY_API}/payments/flutterwave/init`, {
+        const res = await fetch(`${PAY_API}/payments/initiate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
-          body: JSON.stringify({
-            listing_id: id, amount: total, type, currency, phone,
-            network: selectedPM === 'mtn' ? 'MTN' : 'AIRTEL'
-          })
+          body: JSON.stringify({ order_id: `order_${Date.now()}`, amount: total, currency, description: title, buyer_name: currentUser.name || 'Customer', buyer_email: currentUser.email, buyer_phone: phone, payment_type: type, meta: { listing_id: id } })
         });
         if (!res.ok) throw new Error(`Flutterwave API ${res.status}`);
         const d = await res.json();
