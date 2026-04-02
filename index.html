@@ -581,7 +581,7 @@ async function checkAuth() {
   const token = getToken();
   if (!token) return;
   try {
-    const res = await fetch(`${API}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(`${API}/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
     if (res.ok) { const d = await res.json(); updateAuthUI(d.user || d); }
     else clearToken();
   } catch {}
@@ -636,7 +636,7 @@ function renderGoogleBtn() {
 async function handleCredentialResponse(response) {
   // Called by both One Tap and rendered button
   try {
-    const res = await fetch(`${API}/api/auth/google`, {
+    const res = await fetch(`${API}/auth/google`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ credential: response.credential, id_token: response.credential })
@@ -967,7 +967,7 @@ async function loadHomeListings() {
   const grid = document.getElementById('homeListings');
   if (!grid) return;
   try {
-    const res = await fetch(`${API}/api/listings?limit=8&sort=boost`);
+    const res = await fetch(`${API}/listings?limit=8&sort=boost`);
     if (!res.ok) throw new Error();
     const d = await res.json();
     const items = d.listings || d.items || (Array.isArray(d) ? d : []);
@@ -998,7 +998,7 @@ async function loadHomeGigs() {
   const scroll = document.getElementById('homeGigs');
   if (!scroll) return;
   try {
-    const res = await fetch(`${API}/api/gigs?limit=6`);
+    const res = await fetch(`${API}/gigs?limit=6`);
     if (!res.ok) throw new Error();
     const d = await res.json();
     const items = d.gigs || d.items || (Array.isArray(d) ? d : []);
@@ -1079,7 +1079,7 @@ async function fetchBrowseListings(q, category, sort) {
     const params = new URLSearchParams({ limit: 20, sort });
     if (q) params.set('q', q);
     if (category) params.set('category', category);
-    const res = await fetch(`${API}/api/listings?${params}`);
+    const res = await fetch(`${API}/listings?${params}`);
     if (!res.ok) throw new Error();
     const d = await res.json();
     const items = d.listings || d.items || (Array.isArray(d) ? d : []);
@@ -1113,7 +1113,7 @@ async function renderListing(id) {
   const app = document.getElementById('app');
   app.innerHTML = `<div style="padding:20px"><div class="spinner"></div></div>`;
   try {
-    const res = await fetch(`${API}/api/listings/${id}`);
+    const res = await fetch(`${API}/listings/${id}`);
     if (!res.ok) throw new Error();
     const l = await res.json();
     const listing = l.listing || l;
@@ -1206,7 +1206,7 @@ async function renderGigs(_, params = {}) {
   try {
     const params2 = new URLSearchParams({ limit: 20 });
     if (cat) params2.set('category', cat);
-    const res = await fetch(`${API}/api/gigs?${params2}`);
+    const res = await fetch(`${API}/gigs?${params2}`);
     if (!res.ok) throw new Error();
     const d = await res.json();
     const items = d.gigs || d.items || (Array.isArray(d) ? d : []);
@@ -1240,7 +1240,7 @@ async function renderGigDetail(id) {
   const app = document.getElementById('app');
   app.innerHTML = `<div style="padding:20px"><div class="spinner"></div></div>`;
   try {
-    const res = await fetch(`${API}/api/gigs/${id}`);
+    const res = await fetch(`${API}/gigs/${id}`);
     if (!res.ok) throw new Error();
     const d = await res.json();
     const g = d.gig || d;
@@ -1414,7 +1414,7 @@ function renderPost() {
     btn.textContent = 'Publishing…'; btn.disabled = true;
     try {
       const body = { title, category, description, price: Number(price), location, type: selectedType, condition: document.getElementById('fCond')?.value, whatsapp_number: document.getElementById('fWa')?.value, boost_tier: selectedBoostTier };
-      const res = await fetch(`${API}/api/listings`, {
+      const res = await fetch(`${API}/listings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
         body: JSON.stringify(body)
@@ -1446,7 +1446,7 @@ async function renderCheckout(id, params = {}) {
       title = `Boost — ${(params.tier || 'standard').toUpperCase()} tier (30 days)`;
 
     } else if (type === 'gig') {
-      const res = await fetch(`${API}/api/gigs/${id}`, {
+      const res = await fetch(`${API}/gigs/${id}`, {
         headers: getToken() ? { Authorization: `Bearer ${getToken()}` } : {}
       });
       if (!res.ok) throw new Error(`Gig API returned ${res.status}`);
@@ -1459,7 +1459,7 @@ async function renderCheckout(id, params = {}) {
 
     } else {
       // Product / classified
-      const res = await fetch(`${API}/api/listings/${id}`, {
+      const res = await fetch(`${API}/listings/${id}`, {
         headers: getToken() ? { Authorization: `Bearer ${getToken()}` } : {}
       });
       if (!res.ok) throw new Error(`Listings API returned ${res.status}`);
@@ -1601,7 +1601,7 @@ async function renderCheckout(id, params = {}) {
 
     try {
       if (selectedPM === 'pesapal') {
-        const res = await fetch(`${PAY_API}/api/payments/pesapal/init`, {
+        const res = await fetch(`${PAY_API}/payments/pesapal/init`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
           body: JSON.stringify({ listing_id: id, amount: total, type, currency })
@@ -1619,7 +1619,7 @@ async function renderCheckout(id, params = {}) {
           btn.disabled = false;
           return;
         }
-        const res = await fetch(`${PAY_API}/api/payments/flutterwave/init`, {
+        const res = await fetch(`${PAY_API}/payments/flutterwave/init`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
           body: JSON.stringify({
@@ -1666,7 +1666,7 @@ async function renderOrders() {
     if (!body) return;
     body.innerHTML = `<div class="spinner"></div>`;
     try {
-      const res = await fetch(`${API}/api/orders?role=${role}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+      const res = await fetch(`${API}/orders?role=${role}`, { headers: { Authorization: `Bearer ${getToken()}` } });
       if (!res.ok) throw new Error();
       const d = await res.json();
       const orders = d.orders || d.items || (Array.isArray(d) ? d : []);
@@ -1758,7 +1758,7 @@ async function renderDashboard() {
     </div>`;
 
   try {
-    const res = await fetch(`${API}/api/listings?seller_id=${currentUser.id}&limit=20`, { headers: { Authorization: `Bearer ${getToken()}` } });
+    const res = await fetch(`${API}/listings?seller_id=${currentUser.id}&limit=20`, { headers: { Authorization: `Bearer ${getToken()}` } });
     const d = await res.json();
     const items = d.listings || d.items || (Array.isArray(d) ? d : []);
     document.getElementById('dListings').textContent = items.length;
@@ -1800,7 +1800,7 @@ async function renderSeller(id) {
   const app = document.getElementById('app');
   app.innerHTML = `<div style="padding:20px"><div class="spinner"></div></div>`;
   try {
-    const res = await fetch(`${API}/api/listings?seller_id=${id}&limit=20`);
+    const res = await fetch(`${API}/listings?seller_id=${id}&limit=20`);
     const d = await res.json();
     const listings = d.listings || d.items || [];
     // Try to get seller info from first listing
