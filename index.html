@@ -1424,7 +1424,7 @@ function renderPost() {
       showToast('Listing published! 🎉');
       if (selectedBoostTier !== 'none' && d.listing?.id) navigate(`/checkout/${d.listing.id}?type=boost&tier=${selectedBoostTier}`);
       else setTimeout(() => navigate('/dashboard'), 1200);
-    } catch { showToast('Failed to publish. Try again.'); btn.textContent = 'Publish Listing →'; btn.disabled = false; }
+    } catch { showToast('Error: ' + (err?.message || 'Unknown')); console.error('Listing error:', err); btn.textContent = 'Publish Listing →'; btn.disabled = false; }
   };
 }
 
@@ -1635,8 +1635,8 @@ async function renderCheckout(id, params = {}) {
         throw new Error(d.message || 'Payment not initiated');
       }
     } catch (err) {
-      console.error('Payment error:', err);
-      showToast(`Payment failed: ${err.message}`);
+      console.error('Payment error full:', err);
+      showToast(`Pay error: ${err.message || JSON.stringify(err)}`);
       btn.textContent = `Pay ${fmtPrice(total, currency)} →`;
       btn.disabled = false;
     }
